@@ -174,3 +174,17 @@ def test_failing_sample_is_reported_even_without_a_brute_force(ex):
     assert rep.verdict == "WRONG_ANSWER"
     assert rep.counterexample.input == fx.KNAPSACK_SAMPLES[0]["input"]
     assert rep.diagnosis is not None
+
+
+def test_bug_is_still_reported_when_diagnosis_crashes(ex):
+    base = knapsack_llm()
+
+    def handler(tag, req):
+        if tag == "write_diagnosis":
+            raise RuntimeError("Error code: 429")
+        return base.handler(tag, req)
+
+    rep = run_debug(knapsack_request(), ScriptedLLM(handler), ex)
+    assert rep.verdict == "WRONG_ANSWER"
+    assert rep.counterexample is not None and rep.diagnosis is None
+    assert "no hints this time" in rep.message and rep.errors

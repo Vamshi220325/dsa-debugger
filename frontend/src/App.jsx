@@ -173,8 +173,162 @@ function Stat({ value, label }) {
   );
 }
 
+const STATUS_HELP = {
+  RUNTIME_ERROR: ["Your program crashed on this input.",
+    "Common causes: an array index out of bounds, division by zero, deep recursion (stack overflow), or reading more input than there is."],
+  TIME_LIMIT: ["Your program did not finish in time, even on this small input.",
+    "That usually means an infinite loop: a loop whose condition never becomes false, or recursion without a base case."],
+  MEMORY_LIMIT: ["Your program used too much memory on this input.",
+    "Look for an array sized by a value from the input, or recursion that keeps allocating."],
+  INTERNAL_ERROR: ["The sandbox could not run your program.", "This is a problem on our side, not in your code. Try again."],
+};
+
+function lines(text) {
+  const l = (text || "").replace(/\s+$/, "").split("\n");
+  return l.length === 1 && l[0] === "" ? [] : l;
+}
+
+function firstDifference(expected, actual) {
+  const e = lines(expected), a = lines(actual);
+  for (let i = 0; i < Math.max(e.length, a.length); i++) {
+    const et = (e[i] ?? "").trim().split(/\s+/).join(" ");
+    const at = (a[i] ?? "").trim().split(/\s+/).join(" ");
+    if (et !== at) return { line: i + 1, expected: e[i], actual: a[i], total: e.length };
+  }
+  return null;
+}
+
+function numericGap(expected, actual) {
+  const e = Number(expected.trim()), a = Number(actual.trim());
+  if (!expected.trim() || !actual.trim() || !Number.isFinite(e) || !Number.isFinite(a) || e === a) return "";
+  const gap = Math.abs(a - e);
+  const g = Number.isInteger(gap) ? gap.toLocaleString() : gap.toPrecision(4);
+  return a > e ? ` (${g} too high)` : ` (${g} too low)`;
+}
+
+function WhyWrong({ cx }) {
+  const help = STATUS_HELP[cx.actual_status];
+  const diff = !help ? firstDifference(cx.expected, cx.actual) : null;
+  return (
+    <div className="rounded-xl border border-rose-200 bg-white p-4">
+      <div className="flex items-center gap-2 text-sm font-semibold text-rose-800">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-rose-100 text-[11px]">?</span>
+        What goes wrong on this input
+      </div>
+      {help ? (
+        <div className="mt-2 space-y-1 text-sm leading-relaxed text-slate-700">
+          <p className="font-medium text-slate-900">{help[0]}</p>
+          <p>{help[1]}</p>
+        </div>
+      ) : diff && diff.total <= 1 && lines(cx.actual).length <= 1 && diff.expected !== undefined && diff.actual !== undefined ? (
+        <div className="mt-2 space-y-1 text-sm leading-relaxed text-slate-700">
+          <p>
+            You printed <code className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-800 ring-1 ring-rose-200">{diff.actual.trim()}</code>
+            {" "}but the correct answer is{" "}
+            <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800 ring-1 ring-emerald-200">{diff.expected.trim()}</code>
+            {numericGap(diff.expected, diff.actual)}.
+          </p>
+          <p className="text-xs text-slate-500">
+            Trace your code by hand on this small input: it is the smallest case found that breaks it.
+          </p>
+        </div>
+      ) : diff ? (
+        <div className="mt-2 text-sm leading-relaxed text-slate-700">
+          <p>
+            Outputs differ at <b>line {diff.line}</b>
+            {diff.total > 1 && <span className="text-slate-500"> of {diff.total}</span>}:
+          </p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-lg bg-emerald-50 px-3 py-2 ring-1 ring-emerald-200">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">expected</div>
+              <code className="break-all text-emerald-950">{diff.expected ?? "(no line: your output is too long)"}</code>
+            </div>
+            <div className="rounded-lg bg-rose-50 px-3 py-2 ring-1 ring-rose-200">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-rose-700">you printed</div>
+              <code className="break-all text-rose-950">{diff.actual ?? "(nothing: your output is missing this line)"}</code>
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">
+            Trace your code by hand on this small input: it is the smallest case found that breaks it.
+          </p>
+        </div>
+      ) : (
+        <p className="mt-2 text-sm text-slate-700">Your output does not match the expected answer for this input.</p>
+      )}
+    </div>
+  );
+}
+
+const REVEAL = [
+  ["Hint 1", "A gentle nudge"],
+  ["Hint 2", "Where to look"],
+  ["Why it fails", "Full explanation"],
+  ["Show fix", "Corrected code"],
+];
+
+function Diagnosis({ d, verified }) {
+  const [level, setLevel] = useState(0); // how many of REVEAL are open
+  return (
+    <div className="space-y-3">
+      <div>
+        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-slate-600">
+          {d.bug_category}
+        </span>
+        <h3 className="mt-2 font-semibold leading-snug text-slate-900">{d.summary}</h3>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {REVEAL.map(([t, sub], i) => {
+          const open = i < level;
+          return (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setLevel(Math.max(level, i + 1))}
+              className={`rounded-xl px-3 py-2 text-left transition ${
+                open
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
+                  : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-indigo-50 hover:ring-indigo-200"
+              }`}
+            >
+              <div className="text-sm font-semibold">{open ? "✓ " : ""}{t}</div>
+              <div className={`text-[11px] ${open ? "text-indigo-100" : "text-slate-500"}`}>{sub}</div>
+            </button>
+          );
+        })}
+      </div>
+      {level === 0 && (
+        <p className="text-xs text-slate-500">Try to spot the bug yourself first, then open one step at a time.</p>
+      )}
+
+      {level >= 1 && (
+        <p className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-sm leading-relaxed text-indigo-950">
+          <b className="text-indigo-700">Hint 1 · </b>{d.hint_1}
+        </p>
+      )}
+      {level >= 2 && (
+        <p className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-sm leading-relaxed text-indigo-950">
+          <b className="text-indigo-700">Hint 2 · </b>{d.hint_2}
+        </p>
+      )}
+      {level >= 3 && (
+        <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-3 text-sm leading-relaxed text-violet-950">
+          <b className="text-violet-700">Why it fails · </b>{d.explanation}
+        </div>
+      )}
+      {level >= 4 && (
+        <Block
+          title={verified ? "✓ Fixed code · verified by stress test" : "Suggested fix · NOT verified"}
+          tone={verified ? "dark" : "amber"}
+        >
+          {d.fixed_code}
+        </Block>
+      )}
+    </div>
+  );
+}
+
 function Report({ report }) {
-  const [hints, setHints] = useState(0);
   const fallback = VERDICT_STYLE.FAILED;
   const [label, banner, dot, icon] = VERDICT_STYLE[report.verdict] || [report.verdict, fallback[1], fallback[2], "?"];
   const cx = report.counterexample;
@@ -262,51 +416,26 @@ function Report({ report }) {
         </div>
       )}
 
-      {d && (
-        <div className="space-y-3">
-          <div>
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-slate-600">
-              {d.bug_category}
-            </span>
-            <h3 className="mt-2 font-semibold leading-snug text-slate-900">{d.summary}</h3>
-          </div>
+      {cx && <WhyWrong cx={cx} />}
 
-          <div className="flex gap-1.5" aria-hidden>
-            {[0, 1, 2].map((i) => (
-              <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i < hints ? "bg-indigo-500" : "bg-slate-200"}`} />
-            ))}
-          </div>
+      {d && <Diagnosis d={d} verified={report.fix_verified} />}
 
-          {hints >= 1 && (
-            <p className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-sm leading-relaxed text-indigo-950">
-              <b className="text-indigo-700">Hint 1 · </b>{d.hint_1}
-            </p>
-          )}
-          {hints >= 2 && (
-            <p className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-sm leading-relaxed text-indigo-950">
-              <b className="text-indigo-700">Hint 2 · </b>{d.hint_2}
-            </p>
-          )}
-          {hints >= 3 && (
-            <>
-              <p className="text-sm leading-relaxed text-slate-700">{d.explanation}</p>
-              <Block
-                title={report.fix_verified ? "✓ Fixed code · verified by stress test" : "Suggested fix · NOT verified"}
-                tone={report.fix_verified ? "dark" : "amber"}
-              >
-                {d.fixed_code}
-              </Block>
-            </>
-          )}
-          {hints < 3 && (
-            <button
-              onClick={() => setHints(hints + 1)}
-              className="w-full rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-50 sm:w-auto"
-            >
-              {["Show hint 1", "Show hint 2", "Show the fix"][hints]} →
-            </button>
-          )}
+      {cx && !d && (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
+          <b className="text-slate-800">No AI hints for this run.</b> The failing input above is real (it was found by
+          running your code), but the explanation step did not finish. Click “Debug my code” again to get hints.
         </div>
+      )}
+
+      {report.errors?.length > 0 && (
+        <details className="group rounded-xl border border-slate-200 bg-slate-50 text-sm">
+          <summary className="cursor-pointer select-none px-4 py-2.5 font-medium text-slate-600 hover:text-slate-900">
+            Technical details ({report.errors.length})
+          </summary>
+          <pre className="max-h-64 overflow-auto border-t border-slate-200 p-3 text-[11px] leading-relaxed text-slate-600">
+            {report.errors.join("\n\n")}
+          </pre>
+        </details>
       )}
     </div>
   );

@@ -348,10 +348,21 @@ def build_graph(llm: LLM, executor: Executor, checkpointer=None, oracle_votes: i
         # A failing sample is real evidence even when no brute force could be built.
         cx = state.get("counterexample") or state.get("sample_failure")
         cplx = state.get("complexity")
+        from_sample = bool(cx) and not state.get("counterexample")
+        # A crash in a later step (e.g. the LLM diagnosis hit a rate limit) must not
+        # hide a bug that execution already proved: keep the bug verdict, add a note.
+        late_failure = ""
+        if verdict == "FAILED" and cx and state.get("errors"):
+            late_failure = message
+            verdict = None
         if not verdict:
             if cx:
                 verdict = STATUS_TO_VERDICT.get(RunStatus(cx["actual_status"]), "WRONG_ANSWER")
-                message = "Found an input where your program is wrong (checked against a brute force)."
+                message = ("Your program fails one of the sample tests." if from_sample else
+                           "Found an input where your program is wrong (checked against a brute force).")
+                if late_failure:
+                    message += (f" The AI explanation could not be produced ({late_failure.split(': ', 1)[-1][:160]}),"
+                                " so there are no hints this time. Run it again to get them.")
             elif cplx and cplx.get("too_slow"):
                 verdict = "TOO_SLOW"
                 message = f"Your program gives correct answers but is too slow: {cplx['label']}."

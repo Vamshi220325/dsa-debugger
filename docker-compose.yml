@@ -7,7 +7,7 @@ x-backend: &backend
   build: ./backend
   env_file: backend/.env
   environment:
-    EXECUTOR: judge0
+    EXECUTOR: ${EXECUTOR:-judge0}   # EXECUTOR=local docker compose up  (if Judge0 will not run)
     JUDGE0_URL: http://judge0-server:2358
     DATABASE_URL: postgresql://dsa:dsa@postgres:5432/dsa_debugger
     REDIS_URL: redis://redis:6379/0

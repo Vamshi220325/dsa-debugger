@@ -96,3 +96,31 @@ def test_flatten_tool_history():
     assert [type(m).__name__ for m in out] == ["SystemMessage", "HumanMessage", "AIMessage", "HumanMessage"]
     assert not out[2].tool_calls and "run_oracle" in out[2].content
     assert "Result of tool run_code" in out[3].content and "Result of tool run_oracle" in out[3].content
+
+
+def test_rate_limit_backoff():
+    import httpx
+    import openai
+    import pytest
+    from dsa_debugger.llm import with_backoff
+
+    def err(msg):
+        resp = httpx.Response(429, request=httpx.Request("POST", "http://x"))
+        return openai.RateLimitError(msg, response=resp, body={"details": [{"retryDelay": "7s"}]})
+
+    calls, slept = [], []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise err("Resource exhausted")
+        return "ok"
+
+    assert with_backoff(flaky, "t", sleep=slept.append) == "ok"
+    assert slept == [8.0, 8.0]  # used the provider's retryDelay (+1s)
+
+    def daily():
+        raise err("Quota exceeded: GenerateRequestsPerDayPerProjectPerModel")
+
+    with pytest.raises(RuntimeError, match="daily"):
+        with_backoff(daily, "t", sleep=slept.append)

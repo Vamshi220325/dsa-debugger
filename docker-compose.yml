@@ -1,0 +1,44 @@
+# Whole app: docker compose up --build    then open http://localhost:8080
+# Needs backend/.env with LLM_API_KEY (copy backend/.env.example).
+include:
+  - judge0/docker-compose.yml   # sandbox: judge0-server on port 2358
+
+x-backend: &backend
+  build: ./backend
+  env_file: backend/.env
+  environment:
+    EXECUTOR: judge0
+    JUDGE0_URL: http://judge0-server:2358
+    DATABASE_URL: postgresql://dsa:dsa@postgres:5432/dsa_debugger
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+    judge0-server: { condition: service_started }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: dsa, POSTGRES_PASSWORD: dsa, POSTGRES_DB: dsa_debugger }
+    volumes: [app-pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dsa"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7
+  api:
+    <<: *backend
+    ports: ["8000:8000"]
+  worker:
+    <<: *backend
+    command: ["python", "-m", "dsa_debugger.api.worker"]
+    deploy: { replicas: 2 }   # two workers share the queue via SKIP LOCKED
+  web:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [api]
+
+volumes:
+  app-pg:

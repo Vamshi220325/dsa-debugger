@@ -1,0 +1,19 @@
+{
+  "id": "two_sum_quadratic",
+  "title": "Pair count: correct but O(n^2)",
+  "expected": "slow",
+  "bug_category": "time_complexity",
+  "statement": "Given n integers a_1..a_n and an integer k, count pairs (i, j) with i < j and a_i + a_j = k.\nInput: first line n and k, second line the n integers.\nOutput: the number of pairs.\nConstraints: 1 <= n <= 200000, |a_i|, |k| <= 10^9.\n",
+  "samples": [
+    {
+      "input": "4 5\n1 4 2 3\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n; long long k; cin >> n >> k;\n    vector<long long> a(n); for (auto &x : a) cin >> x;\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (a[i] + a[j] == k) cnt++;\n    cout << cnt << \"\\n\";\n}\n",
+  "time_limit_s": 1.0,
+  "reference": "import sys\nfrom collections import Counter\nd = sys.stdin.read().split(); n, k = int(d[0]), int(d[1]); a = list(map(int, d[2:2 + n]))\nseen = Counter(); cnt = 0\nfor x in a:\n    cnt += seen[k - x]; seen[x] += 1\nprint(cnt)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 5 if size <= 20 else 10**6\nk = rng.randint(-hi, hi)\nprint(n, k)\nprint(\" \".join(str(rng.randint(-hi, hi)) for _ in range(n)))\n",
+  "max_n": 200000
+}

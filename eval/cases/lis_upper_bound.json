@@ -1,0 +1,19 @@
+{
+  "id": "lis_upper_bound",
+  "title": "LIS: upper_bound makes it non-strict",
+  "expected": "bug",
+  "bug_category": "wrong_algorithm",
+  "statement": "Print the length of the longest STRICTLY increasing subsequence of an array of n integers.\nInput: n, then n integers.\nOutput: one integer.\nConstraints: 1 <= n <= 200000, |a_i| <= 10^9.\n",
+  "samples": [
+    {
+      "input": "6\n10 9 2 5 3 7\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n; cin >> n;\n    vector<long long> t;\n    for (int i = 0; i < n; i++) {\n        long long x; cin >> x;\n        auto it = upper_bound(t.begin(), t.end(), x);\n        if (it == t.end()) t.push_back(x); else *it = x;\n    }\n    cout << t.size() << \"\\n\";\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys, bisect\nd = sys.stdin.read().split(); n = int(d[0]); t = []\nfor x in map(int, d[1:1 + n]):\n    i = bisect.bisect_left(t, x)\n    if i == len(t): t.append(x)\n    else: t[i] = x\nprint(len(t))\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 4 if size <= 20 else 10**9\nprint(n)\nprint(\" \".join(str(rng.randint(-hi, hi)) for _ in range(n)))\n",
+  "max_n": 200000
+}

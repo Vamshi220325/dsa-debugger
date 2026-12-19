@@ -1,0 +1,19 @@
+{
+  "id": "bfs_weighted_graph",
+  "title": "Shortest path: plain BFS ignores weights",
+  "expected": "bug",
+  "bug_category": "wrong_algorithm",
+  "statement": "An undirected graph has n vertices and m edges, each with weight 1 or 2. Print the shortest distance from vertex 1 to vertex n, or -1 if unreachable.\nInput: n and m, then m lines u v w.\nOutput: one integer.\nConstraints: 2 <= n <= 100000, 0 <= m <= 200000, w in {1, 2}.\n",
+  "samples": [
+    {
+      "input": "3 2\n1 2 1\n2 3 1\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "python",
+  "code": "import sys\nfrom collections import deque\ndef main():\n    d = sys.stdin.read().split()\n    n, m = int(d[0]), int(d[1])\n    adj = [[] for _ in range(n + 1)]\n    for i in range(m):\n        u, v, w = int(d[2 + 3 * i]), int(d[3 + 3 * i]), int(d[4 + 3 * i])\n        adj[u].append((v, w)); adj[v].append((u, w))\n    dist = [-1] * (n + 1)\n    dist[1] = 0\n    q = deque([1])\n    while q:\n        u = q.popleft()\n        for v, w in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + w\n                q.append(v)\n    print(dist[n])\nmain()\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys, heapq\nd = sys.stdin.read().split(); n, m = int(d[0]), int(d[1]); adj = [[] for _ in range(n + 1)]\nfor i in range(m):\n    u, v, w = int(d[2 + 3 * i]), int(d[3 + 3 * i]), int(d[4 + 3 * i]); adj[u].append((v, w)); adj[v].append((u, w))\ndist = [None] * (n + 1); dist[1] = 0; pq = [(0, 1)]\nwhile pq:\n    du, u = heapq.heappop(pq)\n    if du > dist[u]: continue\n    for v, w in adj[u]:\n        if dist[v] is None or du + w < dist[v]: dist[v] = du + w; heapq.heappush(pq, (dist[v], v))\nprint(dist[n] if dist[n] is not None else -1)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nn = max(2, n)\nm = rng.randint(0, min(3 * n, n * (n - 1) // 2 + 2))\nprint(n, m)\nfor _ in range(m):\n    u = rng.randint(1, n); v = rng.randint(1, n)\n    while v == u: v = rng.randint(1, n)\n    print(u, v, rng.randint(1, 2))\n",
+  "max_n": 100000
+}

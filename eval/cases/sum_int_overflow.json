@@ -1,0 +1,19 @@
+{
+  "id": "sum_int_overflow",
+  "title": "Array sum stored in int",
+  "expected": "bug",
+  "bug_category": "integer_overflow",
+  "statement": "Given n integers, print their sum.\nInput: n, then n integers a_1..a_n.\nOutput: the sum.\nConstraints: 1 <= n <= 200000, 0 <= a_i <= 10^9.\n",
+  "samples": [
+    {
+      "input": "3\n1 2 3\n",
+      "output": "6\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n; cin >> n;\n    int s = 0;\n    for (int i = 0; i < n; i++) { int x; cin >> x; s += x; }\n    cout << s << \"\\n\";\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); n = int(d[0]); print(sum(map(int, d[1:1 + n])))\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = rng.choice([10, 10**9]) if size <= 20 else 10**9\nprint(n)\nprint(\" \".join(str(rng.randint(0, hi)) for _ in range(n)))\n",
+  "max_n": 200000
+}

@@ -1,0 +1,19 @@
+{
+  "id": "coin_change_greedy",
+  "title": "Min coins: greedy by largest coin",
+  "expected": "bug",
+  "bug_category": "wrong_greedy",
+  "statement": "Given m coin denominations (unlimited supply of each) and an amount S, print the minimum number of coins with total exactly S, or -1 if impossible.\nInput: m and S, then m distinct denominations.\nOutput: one integer.\nConstraints: 1 <= m <= 100, 1 <= S <= 100000, 1 <= c_i <= 100000.\n",
+  "samples": [
+    {
+      "input": "3 11\n1 2 5\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "python",
+  "code": "import sys\ndef main():\n    d = sys.stdin.read().split()\n    m, S = int(d[0]), int(d[1])\n    coins = sorted(map(int, d[2:2 + m]), reverse=True)\n    count = 0\n    for c in coins:\n        count += S // c\n        S %= c\n    print(count if S == 0 else -1)\nmain()\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); m, S = int(d[0]), int(d[1]); cs = list(map(int, d[2:2 + m]))\nINF = float('inf'); dp = [0] + [INF] * S\nfor s in range(1, S + 1):\n    for c in cs:\n        if c <= s and dp[s - c] + 1 < dp[s]: dp[s] = dp[s - c] + 1\nprint(dp[S] if dp[S] < INF else -1)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nS = rng.randint(1, 30 if size <= 20 else 100000)\ncs = rng.sample(range(1, (12 if size <= 20 else 100000) + 1), min(n, 12 if size <= 20 else n))\nprint(len(cs), S)\nprint(\" \".join(map(str, cs)))\n",
+  "max_n": 100
+}

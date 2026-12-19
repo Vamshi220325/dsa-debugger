@@ -1,0 +1,19 @@
+{
+  "id": "negative_modulo",
+  "title": "Modular difference: % gives a negative result in C++",
+  "expected": "bug",
+  "bug_category": "edge_case",
+  "statement": "Given n integers, print (a_1 - a_2 - a_3 - ... - a_n) modulo 1000000007, as a value in [0, 1000000007).\nInput: n, then n integers.\nOutput: one integer.\nConstraints: 1 <= n <= 200000, 0 <= a_i <= 10^9.\n",
+  "samples": [
+    {
+      "input": "2\n10 3\n",
+      "output": "7\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nconst long long MOD = 1000000007;\nint main() {\n    int n; cin >> n;\n    long long r; cin >> r; r %= MOD;\n    for (int i = 1; i < n; i++) { long long x; cin >> x; r = (r - x) % MOD; }\n    cout << r << \"\\n\";\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); n = int(d[0]); a = list(map(int, d[1:1 + n]))\nprint((a[0] - sum(a[1:])) % 1000000007)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 10 if size <= 20 else 10**9\nprint(n)\nprint(\" \".join(str(rng.randint(0, hi)) for _ in range(n)))\n",
+  "max_n": 200000
+}

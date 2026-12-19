@@ -1,0 +1,19 @@
+{
+  "id": "two_sum_correct",
+  "title": "Pair count: correct hash map",
+  "expected": "correct",
+  "bug_category": null,
+  "statement": "Given n integers a_1..a_n and an integer k, count pairs (i, j) with i < j and a_i + a_j = k.\nInput: first line n and k, second line the n integers.\nOutput: the number of pairs.\nConstraints: 1 <= n <= 200000, |a_i|, |k| <= 10^9.\n",
+  "samples": [
+    {
+      "input": "4 5\n1 4 2 3\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n; long long k; cin >> n >> k;\n    map<long long, long long> seen; long long cnt = 0;\n    for (int i = 0; i < n; i++) { long long x; cin >> x; auto it = seen.find(k - x); if (it != seen.end()) cnt += it->second; seen[x]++; }\n    cout << cnt << \"\\n\";\n}\n",
+  "time_limit_s": 1.0,
+  "reference": "import sys\nfrom collections import Counter\nd = sys.stdin.read().split(); n, k = int(d[0]), int(d[1]); a = list(map(int, d[2:2 + n]))\nseen = Counter(); cnt = 0\nfor x in a:\n    cnt += seen[k - x]; seen[x] += 1\nprint(cnt)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 5 if size <= 20 else 10**6\nk = rng.randint(-hi, hi)\nprint(n, k)\nprint(\" \".join(str(rng.randint(-hi, hi)) for _ in range(n)))\n",
+  "max_n": 200000
+}

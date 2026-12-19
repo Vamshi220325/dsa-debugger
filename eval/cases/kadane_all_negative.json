@@ -1,0 +1,23 @@
+{
+  "id": "kadane_all_negative",
+  "title": "Max subarray: resets to 0, wrong when all negative",
+  "expected": "bug",
+  "bug_category": "edge_case",
+  "statement": "Given an array of n integers, print the maximum sum of a non-empty contiguous subarray.\nInput: n on the first line, then n integers a_1..a_n.\nOutput: one integer.\nConstraints: 1 <= n <= 200000, -10^9 <= a_i <= 10^9.\n",
+  "samples": [
+    {
+      "input": "5\n1 -2 3 4 -1\n",
+      "output": "7\n"
+    },
+    {
+      "input": "3\n2 -1 2\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n; cin >> n;\n    long long best = 0, cur = 0;\n    for (int i = 0; i < n; i++) {\n        long long x; cin >> x;\n        cur = max(0LL, cur + x);\n        best = max(best, cur);\n    }\n    cout << best << \"\\n\";\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); n = int(d[0]); a = list(map(int, d[1:1 + n]))\nbest = cur = a[0]\nfor x in a[1:]:\n    cur = max(x, cur + x); best = max(best, cur)\nprint(best)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 10 if size <= 20 else 10**9\nprint(n)\nprint(\" \".join(str(rng.randint(-hi, hi)) for _ in range(n)))\n",
+  "max_n": 200000
+}

@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.sqlite
+mlruns/
+node_modules/
+frontend/dist/
+eval/results/
+dump.rdb

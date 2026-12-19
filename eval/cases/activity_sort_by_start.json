@@ -1,0 +1,19 @@
+{
+  "id": "activity_sort_by_start",
+  "title": "Interval scheduling: sorted by start time",
+  "expected": "bug",
+  "bug_category": "wrong_greedy",
+  "statement": "There are n meetings, meeting i occupies the time interval [s_i, e_i). Print the maximum number of meetings that can be attended without overlap (a meeting may start exactly when another ends).\nInput: n, then n lines s_i e_i.\nOutput: one integer.\nConstraints: 1 <= n <= 200000, 0 <= s_i < e_i <= 10^9.\n",
+  "samples": [
+    {
+      "input": "3\n1 3\n2 5\n4 6\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n; cin >> n;\n    vector<pair<long long,long long>> v(n);\n    for (auto &p : v) cin >> p.first >> p.second;\n    sort(v.begin(), v.end());\n    int cnt = 0; long long end = -1;\n    for (auto &p : v) if (p.first >= end) { cnt++; end = p.second; }\n    cout << cnt << \"\\n\";\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); n = int(d[0])\niv = sorted(((int(d[1 + 2 * i]), int(d[2 + 2 * i])) for i in range(n)), key=lambda p: p[1])\ncnt, end = 0, -1\nfor s, e in iv:\n    if s >= end: cnt += 1; end = e\nprint(cnt)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 12 if size <= 20 else 10**9\nprint(n)\nfor _ in range(n):\n    s = rng.randint(0, hi - 1); print(s, rng.randint(s + 1, hi))\n",
+  "max_n": 200000
+}

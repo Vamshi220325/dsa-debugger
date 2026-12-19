@@ -1,0 +1,19 @@
+{
+  "id": "two_sum_counts_self_pair",
+  "title": "Pair count: counts i == j when 2*a_i == k",
+  "expected": "bug",
+  "bug_category": "edge_case",
+  "statement": "Given n integers a_1..a_n and an integer k, count pairs (i, j) with i < j and a_i + a_j = k.\nInput: first line n and k, second line the n integers.\nOutput: the number of pairs.\nConstraints: 1 <= n <= 200000, |a_i|, |k| <= 10^9.\n",
+  "samples": [
+    {
+      "input": "4 5\n1 4 2 3\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "python",
+  "code": "import sys\nfrom collections import Counter\ndef main():\n    d = sys.stdin.read().split()\n    n, k = int(d[0]), int(d[1])\n    a = list(map(int, d[2:2 + n]))\n    c = Counter(a)\n    total = 0\n    for x in a:\n        total += c[k - x]\n    print(total // 2)\nmain()\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nfrom collections import Counter\nd = sys.stdin.read().split(); n, k = int(d[0]), int(d[1]); a = list(map(int, d[2:2 + n]))\nseen = Counter(); cnt = 0\nfor x in a:\n    cnt += seen[k - x]; seen[x] += 1\nprint(cnt)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 5 if size <= 20 else 10**6\nk = rng.randint(-hi, hi)\nprint(n, k)\nprint(\" \".join(str(rng.randint(-hi, hi)) for _ in range(n)))\n",
+  "max_n": 200000
+}

@@ -1,0 +1,19 @@
+{
+  "id": "binary_search_off_by_one",
+  "title": "Count <= x: binary search misses the last element",
+  "expected": "bug",
+  "bug_category": "off_by_one",
+  "statement": "You are given a sorted array of n integers and q queries. For each query x, print how many array elements are <= x.\nInput: n and q, then n integers in non-decreasing order, then q integers x_j.\nOutput: q lines, one answer per query.\nConstraints: 1 <= n, q <= 200000, |a_i|, |x_j| <= 10^9.\n",
+  "samples": [
+    {
+      "input": "5 3\n1 2 2 4 7\n2 5 0\n",
+      "output": "3\n4\n0\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n, q; cin >> n >> q;\n    vector<long long> a(n); for (auto &x : a) cin >> x;\n    while (q--) {\n        long long x; cin >> x;\n        int lo = 0, hi = n - 1;          // answer = first index with a[i] > x\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (a[mid] <= x) lo = mid + 1; else hi = mid;\n        }\n        cout << lo << \"\\n\";\n    }\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys, bisect\nd = sys.stdin.read().split(); n, q = int(d[0]), int(d[1])\na = list(map(int, d[2:2 + n])); xs = d[2 + n:2 + n + q]\nprint(\"\\n\".join(str(bisect.bisect_right(a, int(x))) for x in xs))\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 10 if size <= 20 else 10**9\nq = rng.randint(1, size) if not exact else size\na = sorted(rng.randint(-hi, hi) for _ in range(n))\nprint(n, q)\nprint(\" \".join(map(str, a)))\nprint(\" \".join(str(rng.randint(-hi - 2, hi + 2)) for _ in range(q)))\n",
+  "max_n": 200000
+}

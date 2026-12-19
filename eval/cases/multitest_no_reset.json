@@ -1,0 +1,19 @@
+{
+  "id": "multitest_no_reset",
+  "title": "Distinct count: seen[] not cleared between test cases",
+  "expected": "bug",
+  "bug_category": "uninitialized_or_reset",
+  "statement": "There are t test cases. In each, you get n integers; print the number of DISTINCT values among them.\nInput: t, then for each test case n followed by n integers.\nOutput: t lines.\nConstraints: 1 <= t <= 10^4, 1 <= n, sum of n <= 200000, 1 <= a_i <= 100.\n",
+  "samples": [
+    {
+      "input": "1\n5\n1 2 2 3 1\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nbool seen[101];\nint main() {\n    int t; cin >> t;\n    while (t--) {\n        int n; cin >> n; int cnt = 0;\n        for (int i = 0; i < n; i++) { int x; cin >> x; if (!seen[x]) { seen[x] = true; cnt++; } }\n        cout << cnt << \"\\n\";\n    }\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); t = int(d[0]); p = 1; out = []\nfor _ in range(t):\n    n = int(d[p]); p += 1\n    out.append(str(len(set(d[p:p + n])))); p += n\nprint(\"\\n\".join(out))\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nt = rng.randint(1, max(1, n))\nprint(t)\nfor _ in range(t):\n    m = rng.randint(1, max(1, n // t))\n    print(m)\n    print(\" \".join(str(rng.randint(1, 6)) for _ in range(m)))\n",
+  "max_n": 200000
+}

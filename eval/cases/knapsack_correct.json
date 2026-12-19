@@ -1,0 +1,23 @@
+{
+  "id": "knapsack_correct",
+  "title": "0/1 knapsack: correct",
+  "expected": "correct",
+  "bug_category": null,
+  "statement": "You have n items. Item i has weight w_i and value v_i. Choose a subset of items with total weight at most W and print the maximum total value. Each item may be selected at most once.\nInput: the first line has n and W. Each of the next n lines has w_i and v_i.\nOutput: one integer, the maximum total value.\nConstraints: 1 <= n <= 100, 1 <= W <= 100000, 1 <= w_i <= W, 1 <= v_i <= 10^9.\n",
+  "samples": [
+    {
+      "input": "3 5\n2 3\n3 4\n4 5\n",
+      "output": "7\n"
+    },
+    {
+      "input": "2 3\n4 10\n3 1\n",
+      "output": "1\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n, W; cin >> n >> W;\n    vector<long long> dp(W + 1, 0);\n    for (int i = 0; i < n; i++) {\n        int w; long long v; cin >> w >> v;\n        for (int c = W; c >= w; c--) dp[c] = max(dp[c], dp[c - w] + v);\n    }\n    cout << dp[W] << \"\\n\";\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); n, W = int(d[0]), int(d[1])\ndp = [0] * (W + 1)\nfor i in range(n):\n    w, v = int(d[2 + 2 * i]), int(d[3 + 2 * i])\n    for c in range(W, w - 1, -1):\n        dp[c] = max(dp[c], dp[c - w] + v)\nprint(dp[W])\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nW = rng.randint(1, 10 if size <= 20 else 1000)\nprint(n, W)\nfor _ in range(n):\n    print(rng.randint(1, W), rng.randint(1, 10 if size <= 20 else 10**9))\n",
+  "max_n": 100
+}

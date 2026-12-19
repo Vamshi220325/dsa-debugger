@@ -1,0 +1,19 @@
+{
+  "id": "palindromes_odd_only",
+  "title": "Palindromic substrings: only odd-length centers",
+  "expected": "bug",
+  "bug_category": "wrong_algorithm",
+  "statement": "Count the palindromic substrings of a string s (substrings at different positions count separately).\nInput: one line, the string s of lowercase letters.\nOutput: one integer.\nConstraints: 1 <= |s| <= 5000.\n",
+  "samples": [
+    {
+      "input": "abc\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    string s; cin >> s; int n = s.size(); long long c = 0;\n    for (int i = 0; i < n; i++) {\n        int l = i, r = i;\n        while (l >= 0 && r < n && s[l] == s[r]) { c++; l--; r++; }\n    }\n    cout << c << \"\\n\";\n}\n",
+  "time_limit_s": 2.0,
+  "reference": "s = input().strip(); n = len(s); c = 0\nfor center in range(2 * n - 1):\n    l, r = center // 2, center // 2 + center % 2\n    while l >= 0 and r < n and s[l] == s[r]: c += 1; l -= 1; r += 1\nprint(c)\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nalpha = \"ab\" if size <= 20 else \"abc\"\nprint(\"\".join(rng.choice(alpha) for _ in range(n)))\n",
+  "max_n": 5000
+}

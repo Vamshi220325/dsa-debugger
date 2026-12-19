@@ -1,0 +1,23 @@
+{
+  "id": "grid_correct",
+  "title": "Grid paths: correct",
+  "expected": "correct",
+  "bug_category": null,
+  "statement": "A grid has n rows and m columns; '.' is free and '#' is blocked. Count the paths from the top-left to the bottom-right cell moving only right or down through free cells, modulo 1000000007. If the start or end cell is blocked the answer is 0.\nInput: n and m, then n lines of m characters.\nOutput: one integer.\nConstraints: 1 <= n, m <= 1000.\n",
+  "samples": [
+    {
+      "input": "2 2\n..\n..\n",
+      "output": "2\n"
+    },
+    {
+      "input": "2 2\n.#\n#.\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "python",
+  "code": "import sys\nd = sys.stdin.read().split(); n, m = int(d[0]), int(d[1]); g = d[2:2 + n]; M = 10**9 + 7\ndp = [[0] * m for _ in range(n)]\nfor i in range(n):\n    for j in range(m):\n        if g[i][j] == '#': continue\n        if i == 0 and j == 0: dp[i][j] = 1; continue\n        dp[i][j] = ((dp[i - 1][j] if i else 0) + (dp[i][j - 1] if j else 0)) % M\nprint(dp[n - 1][m - 1])\n",
+  "time_limit_s": 2.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); n, m = int(d[0]), int(d[1]); g = d[2:2 + n]; M = 10**9 + 7\ndp = [[0] * m for _ in range(n)]\nfor i in range(n):\n    for j in range(m):\n        if g[i][j] == '#': continue\n        if i == 0 and j == 0: dp[i][j] = 1; continue\n        dp[i][j] = ((dp[i - 1][j] if i else 0) + (dp[i][j - 1] if j else 0)) % M\nprint(dp[n - 1][m - 1])\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nm = rng.randint(1, size) if not exact else size\np = rng.choice([0.1, 0.3])\nprint(n, m)\nfor _ in range(n):\n    print(\"\".join('#' if rng.random() < p else '.' for _ in range(m)))\n",
+  "max_n": 1000
+}

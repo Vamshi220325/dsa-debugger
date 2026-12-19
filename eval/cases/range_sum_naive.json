@@ -1,0 +1,19 @@
+{
+  "id": "range_sum_naive",
+  "title": "Range sum: correct but O(n*q)",
+  "expected": "slow",
+  "bug_category": "time_complexity",
+  "statement": "Given an array a_1..a_n and q queries (l, r), print a_l + ... + a_r for each query (1-indexed, inclusive).\nInput: n and q, then n integers, then q lines l r.\nOutput: q lines.\nConstraints: 1 <= n, q <= 100000, |a_i| <= 10^9, 1 <= l <= r <= n.\n",
+  "samples": [
+    {
+      "input": "3 1\n1 2 3\n1 3\n",
+      "output": "6\n"
+    }
+  ],
+  "language": "python",
+  "code": "import sys\ndef main():\n    d = sys.stdin.read().split()\n    n, q = int(d[0]), int(d[1])\n    a = list(map(int, d[2:2 + n]))\n    out = []\n    p = 2 + n\n    for _ in range(q):\n        l, r = int(d[p]), int(d[p + 1]); p += 2\n        s = 0\n        for i in range(l - 1, r):\n            s += a[i]\n        out.append(str(s))\n    print(\"\\n\".join(out))\nmain()\n",
+  "time_limit_s": 1.0,
+  "reference": "import sys\nd = sys.stdin.read().split(); n, q = int(d[0]), int(d[1])\npre = [0]\nfor x in d[2:2 + n]: pre.append(pre[-1] + int(x))\nout = []; p = 2 + n\nfor _ in range(q):\n    l, r = int(d[p]), int(d[p + 1]); p += 2; out.append(str(pre[r] - pre[l - 1]))\nprint(\"\\n\".join(out))\n",
+  "generator": "import random, sys\nseed, size, exact = map(int, sys.stdin.read().split())\nrng = random.Random(seed)\nn = size if exact else rng.randint(1, size)\nhi = 10 if size <= 20 else 10**9\nq = size if exact else rng.randint(1, size)\nprint(n, q)\nprint(\" \".join(str(rng.randint(-hi, hi)) for _ in range(n)))\nfor _ in range(q):\n    l = rng.randint(1, n); print(l, rng.randint(l, n))\n",
+  "max_n": 100000
+}

@@ -21,7 +21,7 @@ class Settings:
         "LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
     )
     llm_api_key: str = os.getenv("LLM_API_KEY", "")
-    llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+    llm_model: str = os.getenv("LLM_MODEL", "gemini-3.5-flash")
     llm_temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.2"))
 
     # Code execution: "judge0" (sandboxed, recommended) or "local" (dev only).

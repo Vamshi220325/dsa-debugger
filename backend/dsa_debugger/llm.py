@@ -15,7 +15,7 @@ import threading
 from abc import ABC, abstractmethod
 from typing import Callable, TypeVar
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import BaseModel
 
 T = TypeVar("T", bound=BaseModel)
@@ -56,6 +56,39 @@ def _render(m: BaseMessage) -> str:
     return f"### {role}\n{text}"
 
 
+def _text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):  # content blocks: keep the text parts
+        return "\n".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+    return str(content)
+
+
+def flatten_tool_history(messages: list[BaseMessage]) -> list[BaseMessage]:
+    """Rewrite earlier tool calls and tool results as plain text turns.
+
+    Some providers reject a replayed native tool call: Gemini 3 wants a hidden
+    "thought signature" with each one, and the OpenAI-compatible client drops it
+    (HTTP 400). Plain text keeps the same information and works with any
+    provider. Consecutive user turns are merged into one.
+    """
+    out: list[BaseMessage] = []
+    for m in messages:
+        if isinstance(m, AIMessage) and m.tool_calls:
+            calls = "\n".join(f"I called the tool {c['name']} with arguments {c['args']}." for c in m.tool_calls)
+            text = (_text(m.content).strip() + "\n" + calls).strip()
+            out.append(AIMessage(content=text))
+        elif isinstance(m, ToolMessage):
+            msg = HumanMessage(content=f"Result of tool {m.name}:\n{_text(m.content)}")
+            if out and isinstance(out[-1], HumanMessage):
+                out[-1] = HumanMessage(content=_text(out[-1].content) + "\n\n" + msg.content)
+            else:
+                out.append(msg)
+        else:
+            out.append(m)
+    return out
+
+
 class LangChainLLM(LLM):
     def __init__(self, model: str, base_url: str, api_key: str, temperature: float = 0.2):
         super().__init__()
@@ -80,7 +113,7 @@ class LangChainLLM(LLM):
         raise RuntimeError(f"[{tag}] model did not return valid {schema.__name__}: {last_error}")
 
     def tool_step(self, messages: list[BaseMessage], tools: list, tag: str) -> AIMessage:
-        msg = self.chat.bind_tools(tools).invoke(messages)
+        msg = self.chat.bind_tools(tools).invoke(flatten_tool_history(messages))
         self._count(msg)
         return msg
 

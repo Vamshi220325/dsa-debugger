@@ -79,6 +79,11 @@ On Linux hosts with cgroup v2, Judge0 1.13 needs cgroup v1: add
 `systemd.unified_cgroup_hierarchy=0` to the kernel command line, or run
 everything with `EXECUTOR=local` for development (no sandbox).
 
+**Windows / macOS (Docker Desktop):** Docker Desktop uses cgroup v2, so Judge0
+runs return `INTERNAL_ERROR`. Start the stack with the local executor instead
+(PowerShell: `$env:EXECUTOR="local"; docker compose up`). Code then runs in the
+worker container with resource limits, but not in a sandbox.
+
 ### Without Docker (development)
 
 ```bash

@@ -76,3 +76,23 @@ def test_large_generated_inputs_are_not_truncated(ex):
     assert not errors
     nums = tests[0][2].split("\n")[1].split()
     assert len(nums) == 200_000
+
+
+def test_flatten_tool_history():
+    from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+    from dsa_debugger.llm import flatten_tool_history
+
+    msgs = [
+        SystemMessage("sys"),
+        HumanMessage("debug this"),
+        AIMessage(content="", tool_calls=[
+            {"name": "run_code", "args": {"input": "1"}, "id": "a"},
+            {"name": "run_oracle", "args": {"input": "1"}, "id": "b"},
+        ]),
+        ToolMessage(content="2", tool_call_id="a", name="run_code"),
+        ToolMessage(content="3", tool_call_id="b", name="run_oracle"),
+    ]
+    out = flatten_tool_history(msgs)
+    assert [type(m).__name__ for m in out] == ["SystemMessage", "HumanMessage", "AIMessage", "HumanMessage"]
+    assert not out[2].tool_calls and "run_oracle" in out[2].content
+    assert "Result of tool run_code" in out[3].content and "Result of tool run_oracle" in out[3].content

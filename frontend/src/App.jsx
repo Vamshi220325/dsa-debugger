@@ -15,15 +15,17 @@ const STEP_LABELS = {
   report: "Done",
 };
 
+// [label, banner classes, dot classes, icon]
+const RED = ["from-rose-50 to-white border-rose-200 text-rose-900", "bg-rose-500", "✕"];
 const VERDICT_STYLE = {
-  WRONG_ANSWER: ["Wrong answer", "bg-red-100 text-red-800"],
-  RUNTIME_ERROR: ["Runtime error", "bg-red-100 text-red-800"],
-  MEMORY_LIMIT: ["Memory limit", "bg-red-100 text-red-800"],
-  TIME_LIMIT_ON_SMALL_INPUT: ["Hangs on a small input", "bg-red-100 text-red-800"],
-  TOO_SLOW: ["Too slow", "bg-amber-100 text-amber-800"],
-  COMPILE_ERROR: ["Compile error", "bg-red-100 text-red-800"],
-  NO_BUG_FOUND: ["No bug found", "bg-emerald-100 text-emerald-800"],
-  FAILED: ["Could not finish", "bg-slate-200 text-slate-700"],
+  WRONG_ANSWER: ["Wrong answer", ...RED],
+  RUNTIME_ERROR: ["Runtime error", ...RED],
+  MEMORY_LIMIT: ["Memory limit exceeded", ...RED],
+  TIME_LIMIT_ON_SMALL_INPUT: ["Hangs on a small input", ...RED],
+  TOO_SLOW: ["Too slow", "from-amber-50 to-white border-amber-200 text-amber-900", "bg-amber-500", "⏱"],
+  COMPILE_ERROR: ["Compile error", ...RED],
+  NO_BUG_FOUND: ["No bug found", "from-emerald-50 to-white border-emerald-200 text-emerald-900", "bg-emerald-500", "✓"],
+  FAILED: ["Could not finish", "from-slate-100 to-white border-slate-200 text-slate-800", "bg-slate-500", "!"],
 };
 
 const clientId = (() => {
@@ -35,101 +37,226 @@ const clientId = (() => {
   return id;
 })();
 
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <span className="text-sm font-medium text-slate-700">{label}</span>
-      <div className="mt-1">{children}</div>
-    </label>
-  );
-}
+/* ---------- small UI pieces ---------- */
 
-const box = "w-full rounded-md border border-slate-300 bg-white p-2 text-sm focus:border-indigo-500 focus:outline-none";
+const input =
+  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm transition " +
+  "placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100";
 
-function Block({ title, children, tone = "" }) {
+function Card({ children, className = "" }) {
   return (
-    <div>
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</div>
-      <pre className={`mt-1 max-h-48 overflow-auto rounded-md border p-2 text-sm ${tone || "border-slate-200 bg-slate-50"}`}>
-        {children}
-      </pre>
+    <div className={`rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 ${className}`}>
+      {children}
     </div>
   );
 }
+
+function SectionTitle({ n, title, hint }) {
+  return (
+    <div className="mb-3 flex items-baseline gap-3">
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600 ring-1 ring-indigo-100">
+        {n}
+      </span>
+      <div className="min-w-0">
+        <h2 className="font-semibold text-slate-900">{title}</h2>
+        {hint && <p className="text-xs text-slate-500">{hint}</p>}
+      </div>
+    </div>
+  );
+}
+
+function CopyButton({ text, dark }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard?.writeText(text);
+        setDone(true);
+        setTimeout(() => setDone(false), 1200);
+      }}
+      className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
+        dark ? "text-slate-400 hover:bg-white/10 hover:text-white" : "text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+      }`}
+    >
+      {done ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+const TONES = {
+  slate: "border-slate-200 bg-slate-50",
+  green: "border-emerald-200 bg-emerald-50/60",
+  red: "border-rose-200 bg-rose-50/60",
+  amber: "border-amber-300 bg-amber-50/60",
+  dark: "border-slate-800 bg-slate-900 text-slate-100",
+};
+
+function Block({ title, children, tone = "slate" }) {
+  const text = typeof children === "string" ? children : "";
+  const dark = tone === "dark";
+  return (
+    <div className={`overflow-hidden rounded-xl border ${TONES[tone]}`}>
+      <div className={`flex items-center justify-between border-b px-3 py-1.5 ${dark ? "border-slate-800" : "border-black/5"}`}>
+        <span className={`text-[11px] font-semibold uppercase tracking-wider ${dark ? "text-slate-400" : "text-slate-500"}`}>
+          {title}
+        </span>
+        {text.trim() && <CopyButton text={text} dark={dark} />}
+      </div>
+      <pre className="max-h-72 overflow-auto p-3 text-[13px] leading-relaxed">{children}</pre>
+    </div>
+  );
+}
+
+function Spinner({ className = "h-4 w-4" }) {
+  return (
+    <svg className={`animate-spin ${className}`} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.25" strokeWidth="4" />
+      <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Logo() {
+  return (
+    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30">
+      <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m8 9-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" />
+      </svg>
+    </div>
+  );
+}
+
+/* ---------- progress ---------- */
 
 function Progress({ steps, status }) {
   const seen = [];
   for (const s of steps) if (seen[seen.length - 1] !== s) seen.push(s);
   return (
-    <ol className="space-y-1 text-sm">
+    <ol>
       {seen.map((s, i) => {
         const last = i === seen.length - 1 && status !== "done";
+        const showLine = i < seen.length - 1 || status === "queued";
         return (
-          <li key={i} className="flex items-center gap-2">
-            <span className={last ? "animate-pulse text-indigo-600" : "text-emerald-600"}>{last ? "●" : "✓"}</span>
-            <span className={last ? "font-medium" : "text-slate-600"}>{STEP_LABELS[s] || s}</span>
+          <li key={i} className="relative flex gap-3 pb-4">
+            {showLine && <span className="absolute left-[11px] top-6 h-[calc(100%-1rem)] w-px bg-slate-200" />}
+            <span
+              className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                last ? "bg-indigo-100 text-indigo-600 ring-4 ring-indigo-50" : "bg-emerald-500 text-white"
+              }`}
+            >
+              {last ? <Spinner className="h-3.5 w-3.5" /> : "✓"}
+            </span>
+            <span className={`pt-0.5 text-sm ${last ? "font-semibold text-slate-900" : "text-slate-600"}`}>
+              {STEP_LABELS[s] || s}
+            </span>
           </li>
         );
       })}
-      {status === "queued" && <li className="text-slate-500">Waiting for a worker…</li>}
+      {status === "queued" && (
+        <li className="flex items-center gap-3 text-sm text-slate-500">
+          <Spinner className="h-6 w-6 text-slate-400" /> Waiting for a worker…
+        </li>
+      )}
     </ol>
+  );
+}
+
+/* ---------- report ---------- */
+
+function Stat({ value, label }) {
+  return (
+    <div className="rounded-xl bg-slate-50 px-2 py-2.5 text-center ring-1 ring-slate-100">
+      <div className="text-lg font-bold tabular-nums text-slate-900">{value}</div>
+      <div className="text-[10px] uppercase tracking-wide text-slate-500 sm:text-[11px]">{label}</div>
+    </div>
   );
 }
 
 function Report({ report }) {
   const [hints, setHints] = useState(0);
-  const [label, style] = VERDICT_STYLE[report.verdict] || [report.verdict, "bg-slate-200"];
+  const fallback = VERDICT_STYLE.FAILED;
+  const [label, banner, dot, icon] = VERDICT_STYLE[report.verdict] || [report.verdict, fallback[1], fallback[2], "?"];
   const cx = report.counterexample;
   const d = report.diagnosis;
   const cp = report.complexity;
   const seconds = report.timings.reduce((a, t) => a + t.ms, 0) / 1000;
+  const maxMs = cp ? Math.max(1, ...cp.points.map(([, ms]) => ms)) : 1;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${style}`}>{label}</span>
-        <p className="mt-2 text-slate-700">{report.message}</p>
+    <div className="space-y-6">
+      <div className={`rounded-2xl border bg-gradient-to-br p-4 sm:p-5 ${banner}`}>
+        <div className="flex items-center gap-3">
+          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-base font-bold text-white shadow ${dot}`}>
+            {icon}
+          </span>
+          <h2 className="text-xl font-bold">{label}</h2>
+        </div>
+        <p className="mt-2 break-words text-sm leading-relaxed opacity-90">{report.message}</p>
       </div>
 
+      <div className="grid grid-cols-3 gap-2">
+        <Stat value={report.tests_run.toLocaleString()} label="tests run" />
+        <Stat value={report.llm_calls} label="LLM calls" />
+        <Stat value={`${seconds.toFixed(1)}s`} label="total time" />
+      </div>
+
+      {(report.cache_hit || report.oracle_validated) && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          {report.oracle_validated && (
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200">
+              ✓ Brute force checked on samples
+            </span>
+          )}
+          {report.cache_hit && (
+            <span className="rounded-full bg-sky-50 px-2.5 py-1 font-medium text-sky-700 ring-1 ring-sky-200">
+              ⚡ Problem cache hit
+            </span>
+          )}
+        </div>
+      )}
+
       {cx && (
-        <div className="space-y-2">
-          <h3 className="font-semibold">
+        <div className="space-y-3">
+          <h3 className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
             Smallest failing input
             {cx.shrunk_from_size && (
-              <span className="ml-2 text-xs font-normal text-slate-500">shrunk from size {cx.shrunk_from_size}</span>
+              <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 ring-1 ring-violet-200">
+                shrunk from size {cx.shrunk_from_size}
+              </span>
             )}
           </h3>
           <Block title="Input">{cx.input}</Block>
-          <div className="grid grid-cols-2 gap-3">
-            <Block title="Expected" tone="border-emerald-200 bg-emerald-50">{cx.expected || " "}</Block>
-            <Block title={`Your output (${cx.actual_status})`} tone="border-red-200 bg-red-50">
-              {cx.actual || "(empty)"}
-            </Block>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Block title="Expected" tone="green">{cx.expected || " "}</Block>
+            <Block title={`Your output · ${cx.actual_status}`} tone="red">{cx.actual || "(empty)"}</Block>
           </div>
         </div>
       )}
 
       {cp && (
-        <div>
-          <h3 className="font-semibold">Speed: {cp.label}</h3>
-          <table className="mt-1 text-sm">
-            <tbody>
-              {cp.points.map(([n, ms]) => (
-                <tr key={n}>
-                  <td className="pr-4 text-slate-500">n = {n.toLocaleString()}</td>
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 rounded bg-amber-400" style={{ width: `${Math.max(4, Math.min(200, ms / 15))}px` }} />
-                      {ms.toFixed(0)} ms
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="rounded-xl border border-slate-200 p-4">
+          <h3 className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
+            Speed
+            <span className="rounded-md bg-amber-50 px-2 py-0.5 font-mono text-sm text-amber-800 ring-1 ring-amber-200">{cp.label}</span>
+          </h3>
+          <div className="mt-3 space-y-2">
+            {cp.points.map(([n, ms]) => (
+              <div key={n} className="grid grid-cols-[5.5rem_1fr_4rem] items-center gap-2 text-sm sm:grid-cols-[7rem_1fr_4.5rem]">
+                <span className="truncate text-slate-500">n = {n.toLocaleString()}</span>
+                <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-amber-300 to-orange-500"
+                    style={{ width: `${Math.max(3, (ms / maxMs) * 100)}%` }}
+                  />
+                </div>
+                <span className="text-right tabular-nums text-slate-700">{ms.toFixed(0)} ms</span>
+              </div>
+            ))}
+          </div>
           {cp.projected_ms_at_max_n && (
-            <p className="mt-1 text-sm text-slate-600">
-              Projected at max n: {(cp.projected_ms_at_max_n / 1000).toFixed(1)} s (exponent {cp.exponent})
+            <p className="mt-3 text-sm text-slate-600">
+              Projected at max n: <b>{(cp.projected_ms_at_max_n / 1000).toFixed(1)} s</b> (exponent {cp.exponent})
             </p>
           )}
         </div>
@@ -137,40 +264,83 @@ function Report({ report }) {
 
       {d && (
         <div className="space-y-3">
-          <h3 className="font-semibold">
-            {d.summary}
-            <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-normal">{d.bug_category}</span>
-          </h3>
-          {hints >= 1 && <p className="rounded-md bg-indigo-50 p-3 text-sm"><b>Hint 1:</b> {d.hint_1}</p>}
-          {hints >= 2 && <p className="rounded-md bg-indigo-50 p-3 text-sm"><b>Hint 2:</b> {d.hint_2}</p>}
+          <div>
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-slate-600">
+              {d.bug_category}
+            </span>
+            <h3 className="mt-2 font-semibold leading-snug text-slate-900">{d.summary}</h3>
+          </div>
+
+          <div className="flex gap-1.5" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i < hints ? "bg-indigo-500" : "bg-slate-200"}`} />
+            ))}
+          </div>
+
+          {hints >= 1 && (
+            <p className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-sm leading-relaxed text-indigo-950">
+              <b className="text-indigo-700">Hint 1 · </b>{d.hint_1}
+            </p>
+          )}
+          {hints >= 2 && (
+            <p className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-sm leading-relaxed text-indigo-950">
+              <b className="text-indigo-700">Hint 2 · </b>{d.hint_2}
+            </p>
+          )}
           {hints >= 3 && (
             <>
-              <p className="text-sm text-slate-700">{d.explanation}</p>
+              <p className="text-sm leading-relaxed text-slate-700">{d.explanation}</p>
               <Block
-                title={report.fix_verified ? "Fixed code (verified by stress test)" : "Suggested fix (NOT verified)"}
-                tone={report.fix_verified ? "border-emerald-200 bg-white" : "border-amber-300 bg-amber-50"}
+                title={report.fix_verified ? "✓ Fixed code · verified by stress test" : "Suggested fix · NOT verified"}
+                tone={report.fix_verified ? "dark" : "amber"}
               >
                 {d.fixed_code}
               </Block>
             </>
           )}
           {hints < 3 && (
-            <button onClick={() => setHints(hints + 1)}
-              className="rounded-md border border-indigo-300 px-3 py-1.5 text-sm text-indigo-700 hover:bg-indigo-50">
-              {["Show hint 1", "Show hint 2", "Show the fix"][hints]}
+            <button
+              onClick={() => setHints(hints + 1)}
+              className="w-full rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-50 sm:w-auto"
+            >
+              {["Show hint 1", "Show hint 2", "Show the fix"][hints]} →
             </button>
           )}
         </div>
       )}
-
-      <p className="border-t pt-3 text-xs text-slate-500">
-        {report.tests_run} tests run · {report.llm_calls} LLM calls · {seconds.toFixed(1)} s
-        {report.cache_hit && " · problem cache hit"}
-        {report.oracle_validated && " · brute force checked on samples"}
-      </p>
     </div>
   );
 }
+
+function EmptyState() {
+  const steps = [
+    ["Brute force", "An AI writes a slow but obviously correct solution and checks it on your samples."],
+    ["Stress test", "Hundreds of random inputs, then the failure is shrunk to the smallest one."],
+    ["Explain", "Hints first, then a fix that is re-tested before it is shown."],
+  ];
+  return (
+    <div className="py-4 text-center sm:py-6">
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-2xl ring-1 ring-indigo-100">🔍</div>
+      <h2 className="mt-4 font-semibold text-slate-900">Results appear here</h2>
+      <p className="mt-1 text-sm text-slate-500">Try “Load example”, then “Debug my code”.</p>
+      <ol className="mt-6 space-y-3 text-left">
+        {steps.map(([t, s], i) => (
+          <li key={t} className="flex gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-xs font-bold text-indigo-600 ring-1 ring-slate-200">
+              {i + 1}
+            </span>
+            <div>
+              <div className="text-sm font-semibold text-slate-800">{t}</div>
+              <div className="text-xs leading-relaxed text-slate-500">{s}</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* ---------- page ---------- */
 
 export default function App() {
   const [statement, setStatement] = useState("");
@@ -228,78 +398,157 @@ export default function App() {
 
   const setSample = (i, key, value) => setSamples(samples.map((s, j) => (j === i ? { ...s, [key]: value } : s)));
   const busy = job && (job.status === "queued" || job.status === "running");
+  const lines = code ? code.split("\n").length : 0;
+  const resultsRef = useRef(null);
+  useEffect(() => {
+    if (job?.id && window.innerWidth < 1024) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [job?.id]);
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
-      <header className="mb-6 flex items-end justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">DSA Debugger</h1>
-          <p className="text-slate-600">
-            Finds the input where your solution fails, proves it by running code, and explains why.
-          </p>
+    <div className="min-h-screen bg-slate-50">
+      <header className="relative overflow-hidden bg-slate-950 text-white">
+        <div className="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-indigo-600/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 right-10 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="relative mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-start gap-3 sm:items-center">
+            <Logo />
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">DSA Debugger</h1>
+              <p className="mt-1 max-w-xl text-sm text-slate-300 sm:text-base">
+                Finds the input where your solution fails, proves it by running code, and explains why.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={loadExample}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/20"
+          >
+            <span aria-hidden>✨</span> Load example
+          </button>
         </div>
-        <button onClick={loadExample} className="text-sm text-indigo-700 underline">Load example</button>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <form onSubmit={submit} className="space-y-4 rounded-xl border bg-white p-5 shadow-sm">
-          <Field label="Problem statement (with input format and constraints)">
-            <textarea className={box} rows={7} value={statement} onChange={(e) => setStatement(e.target.value)} required />
-          </Field>
+      <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+        <form onSubmit={submit} className="space-y-5">
+          <Card className="p-4 sm:p-5">
+            <SectionTitle n="1" title="Problem" hint="Paste the full statement, with input format and constraints." />
+            <textarea
+              className={`${input} font-sans leading-relaxed`}
+              rows={7}
+              value={statement}
+              onChange={(e) => setStatement(e.target.value)}
+              placeholder="Given n items with weights and values…"
+              required
+            />
+          </Card>
 
-          <div className="space-y-2">
-            <span className="text-sm font-medium text-slate-700">Sample tests</span>
-            {samples.map((s, i) => (
-              <div key={i} className="grid grid-cols-2 gap-2">
-                <textarea className={box} rows={3} placeholder={`Input ${i + 1}`} value={s.input}
-                  onChange={(e) => setSample(i, "input", e.target.value)} />
-                <textarea className={box} rows={3} placeholder={`Output ${i + 1}`} value={s.output}
-                  onChange={(e) => setSample(i, "output", e.target.value)} />
+          <Card className="p-4 sm:p-5">
+            <SectionTitle n="2" title="Sample tests" hint="Used to check the brute-force solution before trusting it." />
+            <div className="space-y-3">
+              {samples.map((s, i) => (
+                <div key={i} className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100">
+                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sample {i + 1}</div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <textarea className={input} rows={3} placeholder="Input" value={s.input}
+                      onChange={(e) => setSample(i, "input", e.target.value)} />
+                    <textarea className={input} rows={3} placeholder="Expected output" value={s.output}
+                      onChange={(e) => setSample(i, "output", e.target.value)} />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="mt-3 w-full rounded-xl border border-dashed border-slate-300 py-2 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700"
+              onClick={() => setSamples([...samples, { input: "", output: "" }])}
+            >
+              + Add sample
+            </button>
+          </Card>
+
+          <Card className="overflow-hidden">
+            <div className="p-4 pb-0 sm:p-5 sm:pb-0">
+              <SectionTitle n="3" title="Your solution" />
+              <div className="grid grid-cols-2 gap-3 pb-4">
+                <label className="block">
+                  <span className="text-xs font-medium text-slate-600">Language</span>
+                  <select className={`${input} mt-1`} value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    <option value="cpp">C++17</option>
+                    <option value="python">Python 3</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="text-xs font-medium text-slate-600">Time limit (s)</span>
+                  <input type="number" min="0.5" max="10" step="0.5" className={`${input} mt-1`} value={timeLimit}
+                    onChange={(e) => setTimeLimit(e.target.value)} />
+                </label>
               </div>
-            ))}
-            <button type="button" className="text-sm text-indigo-700"
-              onClick={() => setSamples([...samples, { input: "", output: "" }])}>+ Add sample</button>
+            </div>
+            <div className="border-t border-slate-800 bg-slate-900">
+              <div className="flex items-center justify-between px-4 py-2">
+                <div className="flex gap-1.5" aria-hidden>
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                </div>
+                <span className="font-mono text-[11px] text-slate-400">
+                  {language === "cpp" ? "main.cpp" : "main.py"} · {lines} lines
+                </span>
+              </div>
+              <textarea
+                className="block min-h-[18rem] w-full resize-y border-0 bg-transparent px-4 pb-4 text-[13px] leading-relaxed text-slate-100 caret-indigo-400 placeholder:text-slate-500 focus:outline-none sm:min-h-[22rem]"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="// paste your solution here"
+                spellCheck={false}
+                required
+              />
+            </div>
+          </Card>
+
+          <div className="sticky bottom-0 z-20 -mx-4 bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-6 sm:static sm:mx-0 sm:bg-none sm:p-0">
+            <button
+              disabled={busy}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {busy && <Spinner />}
+              {busy ? "Debugging…" : "Debug my code"}
+            </button>
+            {error && (
+              <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>
+            )}
           </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Language">
-              <select className={box} value={language} onChange={(e) => setLanguage(e.target.value)}>
-                <option value="cpp">C++17</option>
-                <option value="python">Python 3</option>
-              </select>
-            </Field>
-            <Field label="Time limit (seconds)">
-              <input type="number" min="0.5" max="10" step="0.5" className={box} value={timeLimit}
-                onChange={(e) => setTimeLimit(e.target.value)} />
-            </Field>
-          </div>
-
-          <Field label="Your code">
-            <textarea className={box} rows={14} value={code} onChange={(e) => setCode(e.target.value)}
-              spellCheck={false} required />
-          </Field>
-
-          <button disabled={busy}
-            className="w-full rounded-md bg-indigo-600 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
-            {busy ? "Debugging…" : "Debug my code"}
-          </button>
-          {error && <p className="text-sm text-red-700">{error}</p>}
         </form>
 
-        <section className="rounded-xl border bg-white p-5 shadow-sm">
-          {!job && <p className="text-slate-500">Results appear here. Try “Load example”, then “Debug my code”.</p>}
-          {job && job.status !== "done" && (
-            <>
-              <h2 className="mb-3 font-semibold">Working…</h2>
-              <Progress steps={job.progress || []} status={job.status} />
-              {job.status === "failed" && (
-                <p className="mt-3 text-sm text-red-700">The job failed: {(job.error || "").split("\n").slice(-2).join(" ")}</p>
-              )}
-            </>
-          )}
-          {job && job.status === "done" && job.report && <Report report={job.report} />}
+        <section ref={resultsRef} className="scroll-mt-4 lg:sticky lg:top-6">
+          <Card className="p-4 sm:p-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+            {!job && <EmptyState />}
+            {job && job.status !== "done" && (
+              <>
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <h2 className="font-semibold text-slate-900">{job.status === "failed" ? "Job failed" : "Working…"}</h2>
+                  {job.status !== "failed" && (
+                    <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-100">
+                      usually 1–3 min
+                    </span>
+                  )}
+                </div>
+                <Progress steps={job.progress || []} status={job.status} />
+                {job.status === "failed" && (
+                  <p className="mt-3 break-words rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+                    The job failed: {(job.error || "").split("\n").slice(-2).join(" ")}
+                  </p>
+                )}
+              </>
+            )}
+            {job && job.status === "done" && job.report && <Report report={job.report} />}
+          </Card>
         </section>
-      </div>
+      </main>
+
+      <footer className="px-4 pb-8 text-center text-xs text-slate-400">
+        LLM proposes, execution decides · LangGraph · Judge0 · FastAPI · Postgres · Redis
+      </footer>
     </div>
   );
 }

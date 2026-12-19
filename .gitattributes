@@ -1,0 +1,5 @@
+# Keep LF line endings on every OS: Judge0 reads judge0.conf as a shell file,
+# and a Windows CRLF turns "judge0-redis" into "judge0-redis\r" (DNS fails).
+* text=auto eol=lf
+*.pdf binary
+*.png binary

@@ -6,3 +6,12 @@ textarea, pre, code, .font-mono { font-family: ui-monospace, SFMono-Regular, "Ca
 textarea.font-sans { font-family: inherit; }
 pre { white-space: pre; tab-size: 4; }
 textarea { tab-size: 4; }
+
+/* CodeMirror fills its panel */
+.cm-editor { height: 100%; }
+.cm-editor.cm-focused { outline: none; }
+.cm-scroller { font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace !important; }
+
+/* slim dark scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.15) transparent; }
+::selection { background: rgba(251, 191, 36, .3); }
